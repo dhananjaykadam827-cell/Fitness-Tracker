@@ -12,6 +12,9 @@ import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @RequiredArgsConstructor
 public class ActivityService {
@@ -21,6 +24,11 @@ public class ActivityService {
 
 
     public ActivityResponse trackActivity(ActivityRequest activityRequest) {
+        System.out.println("Type: " + activityRequest.getType());
+        System.out.println("Duration: " + activityRequest.getDuration());
+        System.out.println("Calories: " + activityRequest.getCaloriesBurned());
+        System.out.println("Start Time: " + activityRequest.getStartTime());
+        System.out.println("Metrics: " + activityRequest.getAdditionalMetrics());
         User user = userRepository.findById(activityRequest.getUserId())
                 .orElseThrow(() -> new RuntimeException("Invaild user:" + activityRequest.getUserId()));
         Activity activity = Activity.builder()
@@ -32,20 +40,32 @@ public class ActivityService {
                 .createdAt(activityRequest.getStartTime())
                 .duration(activityRequest.getDuration()).build();
       Activity savedActivity =   activityRepository.save(activity);
+        System.out.println("Saved Type: " + savedActivity.getType());
+        System.out.println("Saved Duration: " + savedActivity.getDuration());
+        System.out.println("Saved Calories: " + savedActivity.getCaloriesBurned());
       return mapToResponse(savedActivity);
     }
 
-    private ActivityResponse mapToResponse(Activity savedActivity) {
-        ActivityResponse activityResponse = new ActivityResponse();
-        activityResponse.setId(activityResponse.getId());
-        activityResponse.setUserId(activityResponse.getId());
-        activityResponse.setType(activityResponse.getType());
-        activityResponse.setDuration(activityResponse.getDuration());
-        activityResponse.setCaloriesBurned(activityResponse.getCaloriesBurned());
-        activityResponse.setStartTime(activityResponse.getStartTime());
-        activityResponse.setCreatedAt(activityResponse.getCreatedAt());
-        activityResponse.setAdditionalMetrics(activityResponse.getAdditionalMetrics());
-        activityResponse.setUpdatedAt(activityResponse.getUpdatedAt());
-        return activityResponse;
+    private ActivityResponse mapToResponse(Activity activity) {
+
+        ActivityResponse response = new ActivityResponse();
+
+        response.setId(activity.getId());
+        response.setUserId(activity.getUser().getId());
+        response.setType(activity.getType());
+        response.setAdditionalMetrics(activity.getAdditionalMetrics());
+        response.setDuration(activity.getDuration());
+        response.setCaloriesBurned(activity.getCaloriesBurned());
+        response.setStartTime(activity.getStartTime());
+        response.setCreatedAt(activity.getCreatedAt());
+        response.setUpdatedAt(activity.getUpdatedAt());
+
+        return response;
+    }
+
+    public List<ActivityResponse> getUserActivity(String userId) {
+        List<Activity> activities = activityRepository.findByUserId(userId);
+
+        return activities.stream().map(this::mapToResponse).collect(Collectors.toList());
     }
 }

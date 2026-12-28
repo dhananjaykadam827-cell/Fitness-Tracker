@@ -23,8 +23,8 @@ public class ActivityController {
         return ResponseEntity.ok(activityService.trackActivity(activityRequest));
     }
 
-//    @GetMapping
-//    public ResponseEntity<List<ActivityResponse>> trackActivity(){
-//
-//    }
+    @GetMapping
+    public ResponseEntity<List<ActivityResponse>> getUserActivites(@RequestHeader(value = "X-User-ID") String userId){
+        return ResponseEntity.ok(activityService.getUserActivity(userId));
+    }
 }
